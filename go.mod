@@ -2,6 +2,8 @@ module github.com/synadia-io/connect-runtime-wombat
 
 go 1.26.0
 
+toolchain go1.27.5
+
 require (
 	cuelang.org/go v0.14.1
 	github.com/Jeffail/gabs/v2 v2.7.0
