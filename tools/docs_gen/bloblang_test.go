@@ -91,6 +91,13 @@ func TestFunctionExamples(t *testing.T) {
 	})
 }
 
+// methodResultOverrides replaces expected results of upstream examples that
+// depend on dependency versions benthos does not pin, keyed by method name.
+var methodResultOverrides = map[string]map[string]string{
+	// klauspost/compress v1.21.0 gzip output is one byte shorter.
+	"compress": {`{"a_len":32999,"b_len":161}`: `{"a_len":32999,"b_len":160}`},
+}
+
 func TestMethodExamples(t *testing.T) {
 	tmpJSONFile, err := os.CreateTemp("", "benthos_bloblang_methods_test")
 	require.NoError(t, err)
@@ -131,6 +138,9 @@ func TestMethodExamples(t *testing.T) {
 					msg := service.NewMessage([]byte(io[0]))
 					p, err := msg.BloblangQuery(m)
 					exp := io[1]
+					if o, ok := methodResultOverrides[spec.Name][exp]; ok {
+						exp = o
+					}
 					if strings.HasPrefix(exp, "Error(") {
 						exp = exp[7 : len(exp)-2]
 						require.EqualError(t, err, exp, fmt.Sprintf("%v-%v", i, j))
@@ -160,6 +170,9 @@ func TestMethodExamples(t *testing.T) {
 						msg := service.NewMessage([]byte(io[0]))
 						p, err := msg.BloblangQuery(m)
 						exp := io[1]
+						if o, ok := methodResultOverrides[spec.Name][exp]; ok {
+							exp = o
+						}
 						if strings.HasPrefix(exp, "Error(") {
 							exp = exp[7 : len(exp)-2]
 							require.EqualError(t, err, exp, fmt.Sprintf("%v-%v", i, j))
